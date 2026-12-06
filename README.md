@@ -14,12 +14,11 @@ A personal tracker for gold, silver, crypto and funds in Malaysia, valued at the
 |---|---|
 | Gold 999 buyback and sell (values PG, GAP, BGD) | [publicgold.com.my](https://publicgold.com.my/) |
 | Non-PG 999 buyback, silver 100g bar | [publicgold.com.my](https://publicgold.com.my/) |
-| Maybank MIGA-i gold, MSIA silver | [Maybank gold and silver rates](https://www.maybank2u.com.my/maybank2u/malaysia/en/personal/rates/gold_and_silver.page) |
 | BTC, ETH, SOL, XRP (bid) | [Luno public API](https://api.luno.com/api/1/tickers) |
 | Versa Cash (AHAM Enhanced Deposit Fund price) | [FIMM daily prices](https://www.fimm.com.my/report/dailyprice.php) |
 | World spot gold (comparison only) | gold-api.com and open.er-api.com |
 
-Bursa Gold Dinar, Wahed, cash and stocks have no public price feed; you type those values in the app.
+Bursa Gold Dinar is valued at the Public Gold 999 buyback. Maybank (its site refuses GitHub's servers), Wahed, cash and stocks have no feed the app can read; you type those values in the app.
 
 ## Run the price fetcher by hand
 

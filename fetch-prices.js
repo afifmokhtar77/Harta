@@ -154,7 +154,9 @@ async function spot() {
   try { old = JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch {}
   const prices = { ...old.prices };
   const report = [];
-  for (const [name, fn] of Object.entries({ publicGold, maybank, luno, fimm, spot })) {
+  // Maybank is left out: its site refuses connections from GitHub's servers (tested 6 Dec 2026),
+  // so Maybank items use a price you type. The maybank() reader above is kept in case that changes.
+  for (const [name, fn] of Object.entries({ publicGold, luno, fimm, spot })) {
     try {
       const got = await fn();
       for (const [k, p] of Object.entries(got)) prices[k] = { ...p, stale: false };

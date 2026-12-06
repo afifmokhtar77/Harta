@@ -13,8 +13,8 @@ const STALE = { gold: 2, silver: 2, crypto: 1, funds: 4, cash: 30, stocks: 7 };
 // The last field is the automatic price it uses; null means you type your own price.
 const TYPES = [['gold', 'Gold'], ['silver', 'Silver'], ['crypto', 'Crypto'], ['fund', 'Fund'], ['cash', 'Cash'], ['stock', 'Stock']];
 const PLAT = {
-  gold:   [['pg', 'Public Gold', 'weight', 'gold'], ['bgd', 'Bursa Gold Dinar', 'weight', 'gold'], ['maybank', 'Maybank', 'weight', 'mbGold'], ['other', 'Other', 'weight', null]],
-  silver: [['pg', 'Public Gold', 'weight', 'silver'], ['maybank', 'Maybank', 'weight', 'mbSilver'], ['other', 'Other', 'weight', null]],
+  gold:   [['pg', 'Public Gold', 'weight', 'gold'], ['bgd', 'Bursa Gold Dinar', 'weight', 'gold'], ['maybank', 'Maybank', 'weight', null], ['other', 'Other', 'weight', null]],
+  silver: [['pg', 'Public Gold', 'weight', 'silver'], ['maybank', 'Maybank', 'weight', null], ['other', 'Other', 'weight', null]],
   crypto: [['luno', 'Luno', 'coins', 'coin'], ['other', 'Other', 'coins', null]],
   fund:   [['versa', 'Versa', 'units', 'versa'], ['wahed', 'Wahed', 'balance', null], ['other', 'Other', 'balance', null]],
   cash:   [['maybank', 'Maybank', 'balance', null], ['other', 'Other bank', 'balance', null]],
@@ -454,11 +454,11 @@ const manual = (id, g, name, sub, url) => ({ id, g, name, sub, sell: null, buy: 
 const merch = () => [
   auto('pg', 'gold', 'Public Gold', '999 gold and GAP', 'gold', { uses: 'Values your PG, GAP and BGD' }),
   auto('pgx', 'gold', 'Public Gold', '999 from other dealers', 'goldNonPg'),
-  auto('miga', 'gold', 'Maybank MIGA-i', 'Gold account', 'mbGold', { uses: 'Values Maybank gold' }),
+  manual('miga', 'gold', 'Maybank MIGA-i', 'Maybank blocks automatic reading; type your price', 'https://www.maybank2u.com.my/maybank2u/malaysia/en/personal/rates/gold_and_silver.page'),
   auto('spot', 'gold', 'World spot', 'For comparison only', 'spotGold'),
   { ...manual('bgd', 'gold', 'Bursa Gold Dinar', 'No public price; valued at Public Gold buyback', 'https://bgd.bursamalaysia.com/'), badge: 'Uses PG price' },
   auto('pgs', 'silver', 'Public Gold', 'Silver, 100g bar', 'silver', { uses: 'Values your silver' }),
-  auto('msia', 'silver', 'Maybank MSIA', 'Silver account', 'mbSilver'),
+  manual('msia', 'silver', 'Maybank MSIA', 'Maybank blocks automatic reading; type your price', 'https://www.maybank2u.com.my/maybank2u/malaysia/en/personal/rates/gold_and_silver.page'),
   auto('luno-btc', 'crypto', 'Luno', 'Bitcoin', 'XBT'),
   auto('luno-eth', 'crypto', 'Luno', 'Ether', 'ETH'),
   auto('luno-sol', 'crypto', 'Luno', 'Solana', 'SOL'),
