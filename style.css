@@ -177,6 +177,12 @@ p { margin: 0; }
 .star[aria-pressed="true"] { color: var(--color-gold-ink); }
 .star svg { width: 20px; height: 20px; }
 .sortsel { width: auto; min-height: 40px; padding: 0 var(--space-sm); font-size: var(--text-sm); }
+.mp-h { font-size: var(--text-md); margin-top: var(--space-lg); }
+.mp-row { display: grid; grid-template-columns: minmax(0, 1fr) 8rem; gap: var(--space-sm); align-items: center; padding: var(--space-sm) 0; border-bottom: var(--rule-hair) solid var(--glass-fill-2); }
+.mp-row label { margin: 0; color: var(--color-ink); }
+.mp-row label b { display: block; font-weight: 600; }
+.mp-row label small { display: block; font-size: var(--text-xs); color: var(--color-muted); }
+#myPrices .btn { margin-top: var(--space-sm); }
 .m-note { font-size: var(--text-xs); color: var(--color-muted); margin: var(--space-sm) 0 var(--space-xs); }
 .empty { text-align: center; color: var(--color-muted); padding: var(--space-xl) var(--space-sm); }
 .foot { font-size: var(--text-xs); color: var(--color-muted); text-align: center; margin-top: var(--space-lg); }

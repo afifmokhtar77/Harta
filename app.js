@@ -25,6 +25,23 @@ const plat = it => { const l = PLAT[it.type] || PLAT.fund; const f = l.find(x =>
 let items = [];
 try { items = JSON.parse(localStorage.getItem('harta-items') || '[]'); } catch {}
 const saveItems = () => { try { localStorage.setItem('harta-items', JSON.stringify(items)); } catch {} };
+// Today's prices you type, one per platform (and coin) with no automatic price, e.g. "gold:other" or "crypto:other:XBT".
+// Set on the Platforms screen, so splitting a purchase into several entries needs the price only once.
+let MP = {};
+try { MP = JSON.parse(localStorage.getItem('harta-manual') || '{}'); } catch {}
+const saveMP = () => { try { localStorage.setItem('harta-manual', JSON.stringify(MP)); } catch {} };
+const mpKey = it => it.type + ':' + it.platform + (plat(it).mode === 'coins' ? ':' + it.coin : '');
+const needsTyped = it => !plat(it).key && plat(it).mode !== 'balance';
+// Older versions kept the typed price on each piece. Move it to its platform (newest wins), once.
+function migrateTyped() {
+  items.filter(i => needsTyped(i) && i.override).forEach(i => {
+    const k = mpKey(i), cur = MP[k];
+    if (!cur || new Date(i.override.t) > new Date(cur.t)) MP[k] = i.override;
+    delete i.override;
+  });
+  saveMP();
+}
+migrateTyped();
 let tab = 'all', hidden = false, nid = Math.max(0, ...items.map(i => i.id || 0)) + 1;
 // Which screen is showing: 'home' (balance, charts) or 'pieces' (the list).
 let view = 'home';
@@ -55,7 +72,9 @@ function priceOf(it) {
   const live = pl.key === 'coin' ? P[it.coin] : pl.key ? P[pl.key] : null;
   if (live) return live;
   if (pl.key) return { v: 0, lbl: 'a price that has not loaded yet', src: '', t: NOW, ov: 1 };
-  return { v: 0, lbl: 'no price yet', src: 'you', t: NOW, ov: 1 };
+  const m = MP[mpKey(it)];
+  if (m) return { v: m.v, lbl: `today’s price you set for ${pl.name}`, src: 'you', t: new Date(m.t), typed: 1 };
+  return { v: 0, lbl: 'no price yet. Set it on the Platforms screen', src: 'you', t: NOW, ov: 1 };
 }
 // Current value in RM: grams × price, coins × bid, units × fund price, or the typed balance.
 function value(it) {
@@ -123,7 +142,7 @@ function render() {
   // The ledger rows: amount with purity badge, note, what was paid and when, value and gain.
   $('list').innerHTML = vis.length ? vis.map(i => {
     const t = title(i), v = value(i), g = i.paid ? (v - i.paid) / i.paid * 100 : 0, p = priceOf(i), c = g >= 0 ? 'up' : 'dn';
-    const tags = (p.ov ? ' <span class="tag">Typed price</span>' : '');
+    const tags = !p.v && !p.manual ? ' <span class="tag">No price yet</span>' : p.ov || p.typed ? ' <span class="tag">Typed price</span>' : '';
     return `<button class="item" data-id="${i.id}"><span class="it-mid"><span class="it-name"><b>${esc(t.head)}</b><span class="hm">${esc(t.badge)}</span>${tags}</span><span class="it-sub">${esc(t.sub)}</span><span class="it-sub num money">Paid RM ${rm(i.paid)}${qty(i) ? ` at RM ${rm(ppuOf(i))}/${esc(unitOf(i) === 'gram' ? 'g' : unitOf(i))}` : ''}, ${esc(fd(i.date))}</span></span><span class="it-val num"><span class="money ${c}">${rm(v)}</span><br><span class="gain ${c} money">${gainTxt(v - i.paid, g)}</span></span></button>`;
   }).join('') : `<div class="empty"><p>${tab === 'all' ? 'Your diary is empty. Add a holding, or import a backup from the Backup tab.' : 'No ' + esc(tab) + ' in your diary yet.'}</p><button class="btn btn-primary btn-auto" id="emptyAdd">Add ${esc(tab === 'all' ? 'a holding' : tab === 'funds' ? 'a fund' : tab)}</button></div>`;
   const ea = $('emptyAdd'); if (ea) ea.onclick = openAdd;
@@ -247,17 +266,16 @@ function fields(type, pid, i) {
   const cost = bal ? '' : `<div class="two"><div><label for="f_ppu">Buying price (RM/${per})</label><input id="f_ppu" inputmode="decimal" value="${esc(ppuNow ? +ppuNow.toFixed(4) : '')}"></div><div><label for="f_fee">Fee (RM)</label><input id="f_fee" inputmode="decimal" placeholder="0" value="${esc(i.fee || '')}"></div></div>`;
   const paid = cost + `<div class="two"><div><label for="f_paid">${bal ? 'Total put in (RM)' : 'Total paid (RM)'}</label><input id="f_paid" inputmode="decimal" value="${esc(i.paid ?? '')}"></div><div><label for="f_date">${bal ? 'First deposit' : 'Date bought'}</label><input id="f_date" type="date" value="${esc(i.date ?? today)}"></div></div>`;
   const note = `<label for="f_note">Note</label><input id="f_note" value="${esc(i.note ?? '')}" placeholder="${esc(type === 'gold' ? 'PG bar, GAP, dinar' : pl.name)}">`;
-  const own = u => `<label for="f_own">Today’s price (RM/${u})</label><input id="f_own" inputmode="decimal" value="${esc(i.override?.v ?? '')}"><p class="hint">What one ${u} is worth now. Update it when the price changes.</p>`;
   const auto = pl.key && pl.key !== 'coin' ? P[pl.key] : null;
   let body, hint, tail = '';
   if (pl.mode === 'weight') {
     body = `<div class="two"><div><label for="f_g">Grams</label><input id="f_g" inputmode="decimal" value="${esc(i.grams ?? '')}"></div><div><label for="f_pur">Purity</label><select id="f_pur">${['999', '916', '925', '835', '750'].map(p => `<option${(i.purity || '999') === p ? ' selected' : ''}>${p}</option>`).join('')}</select></div></div>`;
-    tail = auto ? '' : own('gram');
-    hint = auto ? `Priced automatically at ${auto.lbl}, RM ${rm(auto.v)} per gram.` : 'No automatic price for this platform yet, so you type it.';
+    tail = '';
+    hint = auto ? `Priced automatically at ${auto.lbl}, RM ${rm(auto.v)} per gram.` : `No automatic price for ${esc(pl.name)}. Set today’s price once on the Platforms screen.`;
   } else if (pl.mode === 'coins') {
     body = `<div class="two"><div><label for="f_coin">Coin</label><select id="f_coin">${Object.entries(COINS).map(([p, c]) => `<option value="${p}"${i.coin === p ? ' selected' : ''}>${c}</option>`).join('')}</select></div><div><label for="f_amt">Amount</label><input id="f_amt" inputmode="decimal" value="${esc(i.amount ?? '')}"></div></div>`;
-    tail = pl.key ? '' : own('coin');
-    hint = pl.key ? 'Priced automatically at Luno’s bid, what you would get if you sold now.' : 'No automatic price for this platform yet, so you type it.';
+    tail = '';
+    hint = pl.key ? 'Priced automatically at Luno’s bid, what you would get if you sold now.' : `No automatic price for ${esc(pl.name)}. Set today’s price once on the Platforms screen.`;
   } else if (pl.mode === 'units') {
     body = `<label for="f_u">Units, as shown in the ${esc(pl.name)} app</label><input id="f_u" inputmode="decimal" value="${esc(i.units ?? '')}">`;
     hint = 'Priced automatically at the fund’s daily price from FIMM.';
@@ -288,7 +306,6 @@ function addSheet(type, pid, edit) {
     else if (pl.mode === 'coins') Object.assign(o, { coin: s('f_coin'), amount: n('f_amt') });
     else if (pl.mode === 'units') o.units = n('f_u');
     else Object.assign(o, { balance: n('f_bal'), balDate: s('f_bd') });
-    if ($('f_own')) { const x = n('f_own'); if (!(x > 0)) { toast('Enter today’s price above zero'); return; } o.override = { v: x, t: NOW.toISOString() }; }
     Object.assign(o, { paid: n('f_paid') || 0, date: s('f_date'), note: s('f_note') });
     delete o.ppu; delete o.fee;
     if ($('f_ppu')) { o.fee = n('f_fee') || 0; const x = n('f_ppu'); if (x > 0) o.ppu = x; }
@@ -318,18 +335,17 @@ function itemSheet(i) {
     : pl.mode === 'units' ? `${i.units} units × RM ${p.v.toFixed(4)} = <b>RM ${rm(v)}</b>`
     : `Balance you typed = <b>RM ${rm(v)}</b>`;
   const canOv = pl.mode !== 'balance';
-  const base = pl.key === 'coin' ? P[i.coin] : pl.key ? P[pl.key] : { lbl: 'no automatic price' };
+  const base = pl.key === 'coin' ? P[i.coin] : pl.key ? P[pl.key] : { lbl: `the price set on Platforms` };
   const unit = pl.mode === 'weight' ? 'per gram' : pl.mode === 'coins' ? 'per coin' : 'per unit';
   open(`<h2 id="sheetTitle">${esc(t.n)}</h2>
     <div class="calc num"><p>${how}</p><p>Price: ${esc(p.lbl)}, checked ${esc(ft(p.t))}.</p><p>${pl.mode === 'balance' ? `You put in RM ${rm(i.paid)}` : `You paid ${+qty(i).toFixed(4)} × RM ${rm(ppuOf(i))}${i.fee ? ` + RM ${rm(i.fee)} fee` : ''} = <b>RM ${rm(i.paid)}</b>`} on ${esc(fd(i.date))}.</p></div>
-    ${canOv ? `<label for="ov">Today’s price (RM ${unit})</label><input id="ov" inputmode="decimal" placeholder="Empty uses ${esc(base.lbl)}" value="${i.override ? esc(i.override.v) : ''}"><p class="hint">For a piece a dealer quotes differently, like a price you saw in its app.</p><button class="btn btn-primary" id="ovSave">Save price</button>` : ''}
+    ${canOv ? `<label for="ov">Price for this piece only (RM ${unit})</label><input id="ov" inputmode="decimal" placeholder="Empty uses ${esc(base.lbl)}" value="${i.override ? esc(i.override.v) : ''}"><p class="hint">For a piece a dealer quotes differently, like a price you saw in its app.</p><button class="btn btn-primary" id="ovSave">Save price</button>` : ''}
     <button class="btn btn-ghost" id="edit">Edit details</button>
     <button class="btn btn-danger" id="del">Delete</button>`);
   if (canOv) $('ovSave').onclick = () => {
     const raw = $('ov').value.trim(), x = parseFloat(raw.replace(/,/g, ''));
-    if (raw === '' && !pl.key) { toast('This platform needs today’s price'); return; }
-    if (raw === '') { delete i.override; toast('Back to the automatic price'); }
-    else if (x > 0) { i.override = { v: x, t: NOW.toISOString() }; toast('Today’s price saved'); }
+    if (raw === '') { delete i.override; toast(pl.key ? 'Back to the automatic price' : 'Back to the Platforms price'); }
+    else if (x > 0) { i.override = { v: x, t: NOW.toISOString() }; toast('Price saved for this piece'); }
     else { toast('Enter a price above zero'); return; }
     close(); render();
   };
@@ -367,7 +383,7 @@ async function download(name, text, mime) {
 // Items -> CSV. Quotes any cell holding a comma, quote or line break.
 const cell = v => { v = v == null ? '' : String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
 function toCSV(list) {
-  const rows = list.map(i => [i.type, i.platform, i.note, i.grams, i.purity, i.coin ? (COINS[i.coin] || i.coin) : '', i.amount, i.units, i.balance, i.balDate, qty(i) ? +ppuOf(i).toFixed(4) : '', i.fee || '', i.paid, i.date, i.override?.v]);
+  const rows = list.map(i => [i.type, i.platform, i.note, i.grams, i.purity, i.coin ? (COINS[i.coin] || i.coin) : '', i.amount, i.units, i.balance, i.balDate, qty(i) ? +ppuOf(i).toFixed(4) : '', i.fee || '', i.paid, i.date, i.override?.v ?? (needsTyped(i) ? MP[mpKey(i)]?.v : '')]);
   return [CSV_COLS, ...rows].map(r => r.map(cell).join(',')).join('\r\n');
 }
 // CSV text -> array of rows (handles quoted cells, Excel's BOM, and \r\n).
@@ -424,14 +440,18 @@ function rowToItem(r, n) {
   if (Number.isNaN(it.paid)) return fail('give paid_rm, or buying_price and the amount');
   const d = isoDate(g('date')); if (d === null) return fail(`date "${g('date')}" is not a date. Use 2026-12-06 or 6/12/2026`); it.date = d;
   const ov = num(r.todays_price != null ? 'todays_price' : 'your_price'); if (Number.isNaN(ov)) return fail('todays_price must be a number or empty');
-  if (ov > 0) it.override = { v: ov, t: NOW.toISOString() };
-  else if (!plat(it).key && mode !== 'balance') return fail(`${plat(it).name} has no automatic price, so todays_price is needed`);
+  // For platforms without an automatic price, todays_price sets that platform's price; otherwise it is a one-piece price.
+  if (ov > 0) { if (needsTyped(it)) pendingMP[mpKey(it)] = { v: ov, t: NOW.toISOString() }; else it.override = { v: ov, t: NOW.toISOString() }; }
   return { item: it };
 }
 // File text -> { list, errors }. JSON must be an array of items; CSV must start with the header row.
+// Typed platform prices found in the file; applied only when you press Replace or Merge.
+let pendingMP = {};
 function readBackup(name, text) {
+  pendingMP = {};
   if (/\.json$/i.test(name) || /^\s*\[/.test(text)) {
     let a; try { a = JSON.parse(text); } catch { return { list: [], errors: ['This JSON file could not be read.'] }; }
+    if (a && Array.isArray(a.items)) { pendingMP = { ...(a.typedPrices || {}) }; a = a.items; }
     if (!Array.isArray(a)) return { list: [], errors: ['This JSON file is not a backup from this app.'] };
     const errors = [], list = [];
     a.forEach((x, k) => (x && PLAT[x.type] ? list.push(x) : errors.push(`Item ${k + 1}: unknown type "${x && x.type}"`)));
@@ -458,7 +478,7 @@ function backup() {
     <label class="btn btn-ghost" for="imF" style="margin-top:0">Choose a .json or .csv file</label>
     <input type="file" id="imF" accept=".json,.csv,application/json,text/csv" hidden>
     <div id="imOut"></div>`);
-  $('exJ').onclick = () => download(`harta-backup-${stamp()}.json`, JSON.stringify(items, null, 2), 'application/json');
+  $('exJ').onclick = () => download(`harta-backup-${stamp()}.json`, JSON.stringify({ items, typedPrices: MP }, null, 2), 'application/json');
   $('exC').onclick = () => download(`harta-backup-${stamp()}.csv`, '﻿' + toCSV(items), 'text/csv');
   $('imF').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
@@ -468,7 +488,7 @@ function backup() {
     if (!list.length) { $('imOut').innerHTML = errHtml || '<p class="hint">Nothing to import.</p>'; return; }
     $('imOut').innerHTML = `<div class="src pane"><b>${list.length} ${list.length === 1 ? 'holding' : 'holdings'} ready from ${esc(f.name)}</b>Replace swaps your diary for this file. Merge adds them to your ${items.length} current holdings${dup ? `, skipping ${dup} already in your diary` : ''}.</div>${errHtml}
       <div class="two"><button class="btn btn-ghost" id="imR">Replace</button><button class="btn btn-primary" id="imM" style="margin-top:var(--space-sm)">Merge</button></div>`;
-    const done = (a, msg) => { items = a.map((x, k) => ({ ...x, id: k + 1 })); nid = items.length + 1; close(); render(); toast(msg); };
+    const done = (a, msg) => { items = a.map((x, k) => ({ ...x, id: k + 1 })); nid = items.length + 1; Object.assign(MP, pendingMP); migrateTyped(); close(); render(); toast(msg); };
     $('imR').onclick = e2 => { const b = e2.currentTarget; if (!b.dataset.c) { b.dataset.c = '1'; b.textContent = 'Tap again to replace'; return; } done(list, 'Replaced with ' + list.length + ' holdings'); };
     $('imM').onclick = () => { const add = list.filter(x => !items.some(i => sameKey(i) === sameKey(x))); done([...items, ...add], 'Added ' + add.length + ' holdings'); };
   };
@@ -523,7 +543,32 @@ function whenTxt(t) {
   const hm = t.toLocaleTimeString('en-MY', { hour: 'numeric', minute: '2-digit' });
   return today ? 'Today ' + hm : t.toLocaleDateString('en-MY', { day: 'numeric', month: 'short' }) + ' ' + hm;
 }
+// Today's prices you set, for each platform (and coin) you hold that has no automatic price.
+const filterOf = it => it.type === 'fund' ? 'funds' : it.type === 'stock' || it.type === 'cash' ? 'other' : it.type;
+function renderTyped() {
+  const seen = new Map();
+  items.filter(i => needsTyped(i) && filterOf(i) === platF).forEach(i => { if (!seen.has(mpKey(i))) seen.set(mpKey(i), i); });
+  if (!seen.size) { $('myPrices').innerHTML = ''; return; }
+  $('myPrices').innerHTML = `<h3 class="mp-h">Prices you set</h3>` + [...seen.entries()].map(([k, i]) => {
+    const m = MP[k], pl = plat(i), what = pl.mode === 'coins' ? COINS[i.coin] + ' on ' + pl.name : pl.name + ' ' + (i.type === 'silver' ? 'silver' : 'gold');
+    const n = items.filter(x => mpKey(x) === k).length;
+    return `<div class="mp-row"><label for="mp_${esc(k)}"><b>${esc(what)}</b><small>${n} ${n === 1 ? 'piece' : 'pieces'}${m ? ', set ' + esc(whenTxt(new Date(m.t))) : ', not set yet'}</small></label>
+      <input id="mp_${esc(k)}" data-mp="${esc(k)}" inputmode="decimal" placeholder="RM/${pl.mode === 'coins' ? 'coin' : 'gram'}" value="${m ? esc(m.v) : ''}"></div>`;
+  }).join('') + `<button class="btn btn-primary" id="mpSave">Save prices</button>`;
+  $('mpSave').onclick = () => {
+    let bad = false;
+    document.querySelectorAll('[data-mp]').forEach(el => {
+      const raw = el.value.trim(), x = parseFloat(raw.replace(/,/g, ''));
+      if (raw === '') return;
+      if (!(x > 0)) { bad = true; return; }
+      if (!MP[el.dataset.mp] || MP[el.dataset.mp].v !== x) MP[el.dataset.mp] = { v: x, t: new Date().toISOString() };
+    });
+    if (bad) { toast('Enter prices above zero'); return; }
+    saveMP(); render(); toast('Prices saved');
+  };
+}
 function renderPlat() {
+  renderTyped();
   $('platF').innerHTML = PLAT_F.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${k === platF}">${l}</button>`).join('');
   $('platHead').textContent = PLAT_F.find(f => f[0] === platF)[2];
   $('platSort').value = platSort;
