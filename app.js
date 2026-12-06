@@ -13,14 +13,15 @@ const STALE = { gold: 2, silver: 2, crypto: 1, funds: 4, cash: 30, stocks: 7 };
 // The last field is the automatic price it uses; null means you type your own price.
 const TYPES = [['gold', 'Gold'], ['silver', 'Silver'], ['crypto', 'Crypto'], ['fund', 'Fund'], ['cash', 'Cash'], ['stock', 'Stock']];
 const PLAT = {
-  gold:   [['pg', 'Public Gold', 'weight', 'gold'], ['bgd', 'Bursa Gold Dinar', 'weight', 'gold'], ['maybank', 'Maybank', 'weight', null], ['other', 'Other', 'weight', null]],
-  silver: [['pg', 'Public Gold', 'weight', 'silver'], ['maybank', 'Maybank', 'weight', null], ['other', 'Other', 'weight', null]],
-  crypto: [['luno', 'Luno', 'coins', 'coin'], ['other', 'Other', 'coins', null]],
-  fund:   [['versa', 'Versa', 'units', 'versa'], ['wahed', 'Wahed', 'balance', null], ['other', 'Other', 'balance', null]],
-  cash:   [['maybank', 'Maybank', 'balance', null], ['other', 'Other bank', 'balance', null]],
-  stock:  [['other', 'Any broker', 'balance', null]]
+  gold:   [['pg', 'Public Gold', 'weight', 'gold'], ['bgd', 'Bursa Gold Dinar', 'weight', 'gold'], ['maybank', 'Maybank', 'weight', null], ['other', 'Other…', 'weight', null]],
+  silver: [['pg', 'Public Gold', 'weight', 'silver'], ['maybank', 'Maybank', 'weight', null], ['other', 'Other…', 'weight', null]],
+  crypto: [['luno', 'Luno', 'coins', 'coin'], ['hata', 'HATA', 'coins', null], ['other', 'Other…', 'coins', null]],
+  fund:   [['versa', 'Versa', 'units', 'versa'], ['wahed', 'Wahed', 'balance', null], ['other', 'Other…', 'balance', null]],
+  cash:   [['maybank', 'Maybank', 'balance', null], ['other', 'Other…', 'balance', null]],
+  stock:  [['other', 'Other…', 'balance', null]]
 };
-const plat = it => { const l = PLAT[it.type] || PLAT.fund; const f = l.find(x => x[0] === it.platform) || l[l.length - 1]; return { id: f[0], name: f[1], mode: f[2], key: f[3] }; };
+const plat = it => { const l = PLAT[it.type] || PLAT.fund; const f = l.find(x => x[0] === it.platform) || l[l.length - 1]; return { id: f[0], name: f[0] === 'other' ? (it.pname || 'Other') : f[1], mode: f[2], key: f[3] }; };
+// "Other…" lets you name the platform yourself (it.pname), e.g. Tokenize or a broker; that name shows everywhere.
 // Your holdings live only on this phone (localStorage). Use Backup to export them.
 let items = [];
 try { items = JSON.parse(localStorage.getItem('harta-items') || '[]'); } catch {}
@@ -30,7 +31,7 @@ const saveItems = () => { try { localStorage.setItem('harta-items', JSON.stringi
 let MP = {};
 try { MP = JSON.parse(localStorage.getItem('harta-manual') || '{}'); } catch {}
 const saveMP = () => { try { localStorage.setItem('harta-manual', JSON.stringify(MP)); } catch {} };
-const mpKey = it => it.type + ':' + it.platform + (plat(it).mode === 'coins' ? ':' + it.coin : '');
+const mpKey = it => it.type + ':' + it.platform + (it.platform === 'other' && it.pname ? ':' + it.pname.toLowerCase() : '') + (plat(it).mode === 'coins' ? ':' + it.coin : '');
 const needsTyped = it => !plat(it).key && plat(it).mode !== 'balance';
 // Older versions kept the typed price on each piece. Move it to its platform (newest wins), once.
 function migrateTyped() {
@@ -283,7 +284,8 @@ function fields(type, pid, i) {
     body = `<div class="two"><div><label for="f_bal">Balance now (RM)</label><input id="f_bal" inputmode="decimal" value="${esc(i.balance ?? '')}"></div><div><label for="f_bd">Balance as of</label><input id="f_bd" type="date" value="${esc(i.balDate ?? today)}"></div></div>`;
     hint = `${esc(pl.name)} has no automatic price, so you type the balance from its app.`;
   }
-  return body + paid + tail + note + `<p class="hint">${hint}</p>`;
+  const pname = pid === 'other' ? `<label for="f_pname">Platform name</label><input id="f_pname" value="${esc(i.pname ?? '')}" placeholder="${type === 'stock' ? 'Your broker, e.g. Rakuten Trade' : type === 'cash' ? 'Your bank' : 'Where you hold it'}">` : '';
+  return pname + body + paid + tail + note + `<p class="hint">${hint}</p>`;
 }
 const typeOfTab = { gold: 'gold', silver: 'silver', crypto: 'crypto', funds: 'fund', cash: 'cash', stocks: 'stock' };
 function openAdd() { const t = typeOfTab[tab] || 'gold'; addSheet(t, PLAT[t][0][0]); }
@@ -301,6 +303,8 @@ function addSheet(type, pid, edit) {
     const o = edit ? { ...edit } : { id: nid++ };
     const pl = plat({ type, platform: pid });
     Object.assign(o, { type, platform: pid });
+    delete o.pname;
+    if (pid === 'other') { const nm = s('f_pname').trim(); if (!nm) { toast('Type the platform name'); return; } o.pname = nm; }
     ['grams', 'purity', 'coin', 'amount', 'units', 'balance', 'balDate'].forEach(f => delete o[f]);
     if (pl.mode === 'weight') Object.assign(o, { grams: n('f_g'), purity: s('f_pur') });
     else if (pl.mode === 'coins') Object.assign(o, { coin: s('f_coin'), amount: n('f_amt') });
@@ -359,7 +363,7 @@ function itemSheet(i) {
 // ---------- Backup: export and import as JSON (full copy) or CSV (one row per holding, for Excel / Sheets) ----------
 // CSV columns, in this order. Only the quantity column that fits the platform needs a value:
 // grams (gold, silver), coin + amount (crypto), units (Versa), balance + balance_date (Wahed, cash, stocks, Other).
-const CSV_COLS = ['type', 'platform', 'note', 'grams', 'purity', 'coin', 'amount', 'units', 'balance', 'balance_date', 'buying_price', 'fee_rm', 'paid_rm', 'date', 'todays_price'];
+const CSV_COLS = ['type', 'platform', 'platform_name', 'note', 'grams', 'purity', 'coin', 'amount', 'units', 'balance', 'balance_date', 'buying_price', 'fee_rm', 'paid_rm', 'date', 'todays_price'];
 const stamp = () => ymd(NOW);
 // Save a text file to the phone. Inside Claude the page has no direct download rights, so it asks the
 // viewer through the platform's downloads capability; elsewhere (a real PWA) a normal link download works.
@@ -383,7 +387,7 @@ async function download(name, text, mime) {
 // Items -> CSV. Quotes any cell holding a comma, quote or line break.
 const cell = v => { v = v == null ? '' : String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
 function toCSV(list) {
-  const rows = list.map(i => [i.type, i.platform, i.note, i.grams, i.purity, i.coin ? (COINS[i.coin] || i.coin) : '', i.amount, i.units, i.balance, i.balDate, qty(i) ? +ppuOf(i).toFixed(4) : '', i.fee || '', i.paid, i.date, i.override?.v ?? (needsTyped(i) ? MP[mpKey(i)]?.v : '')]);
+  const rows = list.map(i => [i.type, i.platform, i.platform === 'other' ? i.pname : '', i.note, i.grams, i.purity, i.coin ? (COINS[i.coin] || i.coin) : '', i.amount, i.units, i.balance, i.balDate, qty(i) ? +ppuOf(i).toFixed(4) : '', i.fee || '', i.paid, i.date, i.override?.v ?? (needsTyped(i) ? MP[mpKey(i)]?.v : '')]);
   return [CSV_COLS, ...rows].map(r => r.map(cell).join(',')).join('\r\n');
 }
 // CSV text -> array of rows (handles quoted cells, Excel's BOM, and \r\n).
@@ -419,6 +423,7 @@ function rowToItem(r, n) {
   const pid = g('platform').toLowerCase() || 'other';
   if (!PLAT[type].some(x => x[0] === pid)) return fail(`platform "${pid}" does not fit ${type}. Use ${PLAT[type].map(x => x[0]).join(', ')}`);
   const it = { type, platform: pid, note: g('note') };
+  if (pid === 'other' && g('platform_name')) it.pname = g('platform_name');
   const mode = plat(it).mode;
   if (mode === 'weight') { it.grams = num('grams', true); if (!(it.grams > 0)) return fail('grams must be a number above 0'); it.purity = g('purity') || '999'; }
   if (mode === 'coins') {
@@ -468,7 +473,7 @@ function readBackup(name, text) {
   return { list, errors };
 }
 // Two items count as the same holding if these match; Merge skips them.
-const sameKey = i => [i.type, i.platform, i.note, i.grams, i.coin, i.amount, i.units, i.balance, i.paid, i.date].join('|');
+const sameKey = i => [i.type, i.platform, i.pname, i.note, i.grams, i.coin, i.amount, i.units, i.balance, i.paid, i.date].join('|');
 function backup() {
   open(`<h2 id="sheetTitle">Backup</h2>
     <p class="pick-l lbl">Export ${items.length} ${items.length === 1 ? 'holding' : 'holdings'}</p>
@@ -516,7 +521,7 @@ const merch = () => [
   auto('luno-eth', 'crypto', 'Luno', 'Ether', 'ETH'),
   auto('luno-sol', 'crypto', 'Luno', 'Solana', 'SOL'),
   auto('luno-xrp', 'crypto', 'Luno', 'XRP', 'XRP', { dp: 4 }),
-  manual('hata', 'crypto', 'HATA', 'Not supported yet', 'https://www.hata.io/'),
+  manual('hata', 'crypto', 'HATA', 'Set today’s price under Prices you set', 'https://www.hata.io/'),
   auto('versa', 'funds', 'Versa Cash', 'AHAM Enhanced Deposit Fund', 'versa', { uses: 'Units × fund price' }),
   manual('wahed', 'funds', 'Wahed', 'Balance you type in', 'https://www.wahed.com/my'),
   manual('bank', 'other', 'Cash at a bank', 'Balance you type in'),
@@ -526,7 +531,7 @@ const PLAT_F = [['gold', 'Gold', '999 gold, per gram'], ['silver', 'Silver', 'Si
 const PLAT_NOTE = {
   gold: 'Spread is how much less they pay you than they charge: (sell − buy) ÷ sell. Bursa Gold Dinar has no public price page, so BGD is valued at Public Gold’s buyback. World spot is shown only to compare.',
   silver: 'The app values silver at the buy price.',
-  crypto: 'Luno’s public price feed, no login needed. HATA is not supported yet; add HATA coins under Other and type today’s price.',
+  crypto: 'Luno is read automatically every day from its public price feed. HATA has no automatic price yet, so set today’s price under Prices you set. Pick Other… to name any other exchange.',
   funds: 'Versa shows your units; the app multiplies them by the daily fund price published on FIMM.',
   other: 'These have no public price. Type the balance from the app or statement.'
 };
