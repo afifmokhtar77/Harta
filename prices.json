@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T09:58:54.105Z",
+  "updated": "2026-12-06T10:00:29.923Z",
   "prices": {
     "gold": {
       "v": 504,
@@ -8,7 +8,7 @@
       "lbl": "Public Gold 999 buyback",
       "src": "publicgold.com.my",
       "url": "https://publicgold.com.my/",
-      "t": "2026-12-06T09:58:21.682Z",
+      "t": "2026-12-06T09:59:27.501Z",
       "stale": false
     },
     "goldNonPg": {
@@ -17,7 +17,7 @@
       "lbl": "Public Gold buyback for 999 from other dealers",
       "src": "publicgold.com.my",
       "url": "https://publicgold.com.my/",
-      "t": "2026-12-06T09:58:21.682Z",
+      "t": "2026-12-06T09:59:27.501Z",
       "stale": false
     },
     "silver": {
@@ -27,43 +27,43 @@
       "lbl": "Public Gold silver buyback (100g bar)",
       "src": "publicgold.com.my",
       "url": "https://publicgold.com.my/",
-      "t": "2026-12-06T09:58:21.682Z",
+      "t": "2026-12-06T09:59:27.501Z",
       "stale": false
     },
     "XBT": {
-      "v": 190911,
-      "sell": 190999,
+      "v": 191198,
+      "sell": 191199,
       "lbl": "Luno BTC bid",
       "src": "Luno",
       "url": "https://www.luno.com/en/price/BTC",
-      "t": "2026-12-06T09:58:50.238Z",
+      "t": "2026-12-06T10:00:26.612Z",
       "stale": false
     },
     "ETH": {
-      "v": 6000.27,
+      "v": 6034.98,
       "sell": 6034.99,
       "lbl": "Luno ETH bid",
       "src": "Luno",
       "url": "https://www.luno.com/en/price/ETH",
-      "t": "2026-12-06T09:58:50.348Z",
+      "t": "2026-12-06T10:00:26.347Z",
       "stale": false
     },
     "SOL": {
-      "v": 254.01,
-      "sell": 254.89,
+      "v": 255.12,
+      "sell": 255.13,
       "lbl": "Luno SOL bid",
       "src": "Luno",
       "url": "https://www.luno.com/en/price/SOL",
-      "t": "2026-12-06T09:58:51.745Z",
+      "t": "2026-12-06T10:00:26.748Z",
       "stale": false
     },
     "XRP": {
-      "v": 3.2035,
-      "sell": 3.2099,
+      "v": 3.2109,
+      "sell": 3.214,
       "lbl": "Luno XRP bid",
       "src": "Luno",
       "url": "https://www.luno.com/en/price/XRP",
-      "t": "2026-12-06T09:58:50.777Z",
+      "t": "2026-12-06T10:00:26.776Z",
       "stale": false
     },
     "spotGold": {
@@ -72,7 +72,7 @@
       "lbl": "World spot gold (USD price × USD/MYR)",
       "src": "gold-api.com + open.er-api.com",
       "url": "https://api.gold-api.com/price/XAU",
-      "t": "2026-12-06T09:58:54.104Z",
+      "t": "2026-12-06T10:00:29.923Z",
       "usdmyr": 4.184585,
       "stale": false
     }
