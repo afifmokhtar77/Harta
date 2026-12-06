@@ -1,1 +1,83 @@
-{ "updated": null, "prices": {}, "history": {} }
+{
+  "updated": "2026-12-06T09:58:54.105Z",
+  "prices": {
+    "gold": {
+      "v": 504,
+      "sell": 554,
+      "u": "gram",
+      "lbl": "Public Gold 999 buyback",
+      "src": "publicgold.com.my",
+      "url": "https://publicgold.com.my/",
+      "t": "2026-12-06T09:58:21.682Z",
+      "stale": false
+    },
+    "goldNonPg": {
+      "v": 494,
+      "u": "gram",
+      "lbl": "Public Gold buyback for 999 from other dealers",
+      "src": "publicgold.com.my",
+      "url": "https://publicgold.com.my/",
+      "t": "2026-12-06T09:58:21.682Z",
+      "stale": false
+    },
+    "silver": {
+      "v": 7.36,
+      "sell": 8.37,
+      "u": "gram",
+      "lbl": "Public Gold silver buyback (100g bar)",
+      "src": "publicgold.com.my",
+      "url": "https://publicgold.com.my/",
+      "t": "2026-12-06T09:58:21.682Z",
+      "stale": false
+    },
+    "XBT": {
+      "v": 190911,
+      "sell": 190999,
+      "lbl": "Luno BTC bid",
+      "src": "Luno",
+      "url": "https://www.luno.com/en/price/BTC",
+      "t": "2026-12-06T09:58:50.238Z",
+      "stale": false
+    },
+    "ETH": {
+      "v": 6000.27,
+      "sell": 6034.99,
+      "lbl": "Luno ETH bid",
+      "src": "Luno",
+      "url": "https://www.luno.com/en/price/ETH",
+      "t": "2026-12-06T09:58:50.348Z",
+      "stale": false
+    },
+    "SOL": {
+      "v": 254.01,
+      "sell": 254.89,
+      "lbl": "Luno SOL bid",
+      "src": "Luno",
+      "url": "https://www.luno.com/en/price/SOL",
+      "t": "2026-12-06T09:58:51.745Z",
+      "stale": false
+    },
+    "XRP": {
+      "v": 3.2035,
+      "sell": 3.2099,
+      "lbl": "Luno XRP bid",
+      "src": "Luno",
+      "url": "https://www.luno.com/en/price/XRP",
+      "t": "2026-12-06T09:58:50.777Z",
+      "stale": false
+    },
+    "spotGold": {
+      "v": 510.59,
+      "u": "gram",
+      "lbl": "World spot gold (USD price × USD/MYR)",
+      "src": "gold-api.com + open.er-api.com",
+      "url": "https://api.gold-api.com/price/XAU",
+      "t": "2026-12-06T09:58:54.104Z",
+      "usdmyr": 4.184585,
+      "stale": false
+    }
+  },
+  "history": {
+    "2026-12-06": 504
+  }
+}
