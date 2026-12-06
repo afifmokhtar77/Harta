@@ -15,6 +15,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      # pdftotext reads the FIMM fund price list, which is a PDF.
+      - run: sudo apt-get install -y -qq poppler-utils > /dev/null
+      # Temporary check: can GitHub reach Maybank at all?
+      - run: curl -sS -m 40 -o /dev/null -w 'maybank curl %{http_code} %{time_total}s\n' -A 'Mozilla/5.0' 'https://www.maybank2u.com.my/maybank2u/malaysia/en/personal/rates/gold_and_silver.page' || true
       - run: node fetch-prices.js
       # Commit only when a price changed.
       - run: |

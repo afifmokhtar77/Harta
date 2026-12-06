@@ -5,6 +5,7 @@
 // Node 20+, no packages needed.
 
 const fs = require('fs');
+const { execFileSync } = require('child_process');
 const FILE = 'prices.json';
 // A normal browser identity: some bank sites drop requests from unknown clients.
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
@@ -125,9 +126,16 @@ async function luno() {
   return out;
 }
 
-// FIMM daily fund prices: the AHAM Enhanced Deposit Fund (listed as "AHAM ENHANCED DEPOSIT 1.2474") is behind Versa Cash.
+// FIMM daily fund prices. The page is really a PDF, so it is turned into text with pdftotext
+// (from poppler-utils, installed by the workflow). The fund is listed as "AHAM ENHANCED DEPOSIT 1.2474";
+// it is the fund behind Versa Cash.
 async function fimm() {
-  const t = textOf(await get(URL.fimm));
+  const res = await fetch(URL.fimm, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(60000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const buf = Buffer.from(await res.arrayBuffer());
+  const t = buf.slice(0, 4).toString() === '%PDF'
+    ? execFileSync('pdftotext', ['-layout', '-', '-'], { input: buf }).toString().replace(/\s+/g, ' ')
+    : textOf(buf.toString());
   const n = numbers(after(t, /AHAM Enhanced Deposit/i, 120)).filter(x => x > 0.5 && x < 5);
   return { versa: { v: check(n[0], 0.5, 5, 'AHAM Enhanced Deposit Fund price'), dp: 4, u: 'unit', lbl: 'AHAM Enhanced Deposit Fund price (Versa Cash)', src: 'FIMM daily prices', url: URL.fimm, t: new Date().toISOString() } };
 }
