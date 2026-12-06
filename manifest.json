@@ -1,0 +1,10 @@
+{
+  "name": "Harta",
+  "short_name": "Harta",
+  "description": "Your gold, silver, crypto and funds, valued at dealer buyback prices.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1d3236",
+  "theme_color": "#1d3236",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

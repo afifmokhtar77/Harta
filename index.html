@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Harta</title>
+<meta name="description" content="A private diary of gold, silver, crypto and fund holdings, each valued at a named buyback price with its time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1d3236">
+<link rel="apple-touch-icon" href="icon.svg">
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <h1>Harta</h1>
+    <button class="ib glass" id="eye" aria-label="Hide amounts" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </header>
+
+  <section aria-live="polite">
+    <p class="lbl" id="heroLbl">Gold value</p>
+    <p class="big num money"><span id="heroVal">5,419.46</span><span class="cur">RM</span></p>
+    <div class="meta"><span class="lbl">Cost <span class="num money" id="heroCost">RM 3,998.95</span></span><button class="gain hero-gain num money up" id="heroGain" aria-label="Switch gains between percent and ringgit">+35.52%</button></div>
+  </section>
+
+  <div class="cards" role="tablist" id="cards" aria-label="Asset type"></div>
+
+  <div class="acts">
+    <div><button class="act glass" id="fab" aria-label="Add asset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></button><span class="lbl">Add</span></div>
+    <div><button class="act glass" id="flip" aria-label="Switch gains between percent and ringgit"><span id="flipTxt">RM</span></button><span class="lbl" id="flipLbl">Gain as RM</span></div>
+    <div><button class="act glass" id="gear" aria-label="Platforms and prices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button><span class="lbl">Prices</span></div>
+  </div>
+
+  <div id="srcs"></div>
+  <section class="alloc pane" id="alloc" aria-labelledby="allocT"></section>
+  <section class="hist pane" id="hist" aria-labelledby="histT">
+    <div class="hist-head"><div><h2 id="histT">Gold value over time</h2><p class="lbl" id="histWhen">Earnings today</p><p class="hist-earn num money" id="histEarn"></p></div>
+      <div class="seg" role="group" aria-label="Range"><button type="button" data-range="m" aria-pressed="false">Monthly</button><button type="button" data-range="y" aria-pressed="true">Yearly</button></div></div>
+    <div class="hist-key"><span><i></i>Value at buyback</span><span><i class="dep"></i>What you paid in</span></div>
+    <div class="fig" id="fig"><svg id="histSvg" role="img" aria-label="Gold value against what you paid in"></svg><div class="htip" id="htip"></div></div>
+    <div class="hist-axis"><span id="axL"></span><span>Today</span></div>
+    <p class="sample" id="histEmpty" hidden>The chart fills in as daily prices are saved. Check back tomorrow.</p>
+  </section>
+  <section class="strip pane" id="strip" aria-labelledby="stripT" hidden></section>
+
+  <section class="panel glass" id="piecesView">
+    <div class="panel-head"><h2 id="listTitle">Your pieces</h2><div class="seg" role="group" aria-label="Show gains as"><button type="button" data-mode="pct" aria-pressed="true">%</button><button type="button" data-mode="rm" aria-pressed="false">RM</button></div></div>
+    <p class="lbl sub" id="subLbl"></p>
+    <div id="list"><p class="empty">Your diary loads here.</p></div>
+  </section>
+  <section class="panel glass" id="platView" hidden>
+    <div class="panel-head"><h2>Platforms</h2><select class="sortsel" id="platSort" aria-label="Sort by"><option value="fav">Starred first</option><option value="buy">Highest buy price</option><option value="spread">Lowest spread</option><option value="name">Name</option></select></div>
+    <p class="lbl">Every price this app can use, who publishes it, and when it was checked.</p>
+    <div class="pills plat-f" id="platF" role="group" aria-label="Asset type"></div>
+    <div class="mhead" aria-hidden="true"><span id="platHead">999 gold, per gram</span><span>They sell</span><span>They buy</span><span></span></div>
+    <div id="platList" role="list"></div>
+    <p class="m-note" id="platNote"></p>
+  </section>
+  <p class="foot" id="foot">Prices update every day at 8 AM. Your holdings stay on this phone; use Backup to keep a copy.</p>
+</div>
+
+<nav class="tabbar glass" aria-label="Main">
+  <button aria-current="page" aria-label="Diary" id="navDiary"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg></button>
+  <button aria-label="Your pieces" id="navPieces"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></button>
+  <button aria-label="Add asset" id="navAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button aria-label="Platforms and prices" id="navPlat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9.5 5.5 4h13L20 9.5a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0z"/><path d="M5 11.5V20h14v-8.5M10 20v-5h4v5"/></svg></button>
+  <button aria-label="Backup" id="navBk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></button>
+</nav>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
