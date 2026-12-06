@@ -615,6 +615,16 @@ $('eye').onclick = () => { hidden = !hidden; $('eye').setAttribute('aria-pressed
 $('scrim').onclick = close;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 render();
+// Check for a newer version of the app (GitHub Pages and home-screen apps can hold an old copy for a while).
+// If index.html on the server points at a different app.js version, reload once to pick it up.
+fetch('index.html', { cache: 'no-store' }).then(r => r.text()).then(html => {
+  const live = (html.match(/app\.js\?v=(\w+)/) || [])[1];
+  const mine = (document.querySelector('script[src*="app.js"]').getAttribute('src').match(/v=(\w+)/) || [])[1];
+  if (live && mine && live !== mine && !sessionStorage.getItem('harta-reloaded-' + live)) {
+    sessionStorage.setItem('harta-reloaded-' + live, '1');
+    location.reload();
+  }
+}).catch(() => {});
 // Load today's prices (written by the daily GitHub Action) and draw again.
 fetch('prices.json', { cache: 'no-cache' })
   .then(r => r.json())
