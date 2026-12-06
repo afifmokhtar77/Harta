@@ -18,7 +18,8 @@ jobs:
       # pdftotext reads the FIMM fund price list, which is a PDF.
       - run: sudo apt-get install -y -qq poppler-utils > /dev/null
       # Temporary check: can GitHub reach Maybank with HTTP/1.1 and browser headers?
-      - run: curl -sS --http1.1 -m 40 -o /tmp/mb.html -w 'maybank curl %{http_code} %{time_total}s %{size_download}b\n' -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' -H 'Accept: text/html,application/xhtml+xml' -H 'Accept-Language: en-MY,en;q=0.9' 'https://www.maybank2u.com.my/maybank2u/malaysia/en/personal/rates/gold_and_silver.page' || true; grep -o 'MIGA-i.\{0,80\}' /tmp/mb.html | head -2 || true
+      - run: |
+          curl -sS --http1.1 -m 40 -o /tmp/mb.html -w 'maybank curl %{http_code} %{time_total}s %{size_download}b\n' -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' -H 'Accept: text/html,application/xhtml+xml' -H 'Accept-Language: en-MY,en;q=0.9' 'https://www.maybank2u.com.my/maybank2u/malaysia/en/personal/rates/gold_and_silver.page' || true; grep -o 'MIGA-i.\{0,80\}' /tmp/mb.html | head -2 || true
       - run: node fetch-prices.js
       # Commit only when a price changed.
       - run: |
