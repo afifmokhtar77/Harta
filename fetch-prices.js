@@ -6,7 +6,8 @@
 
 const fs = require('fs');
 const FILE = 'prices.json';
-const UA = 'Mozilla/5.0 (compatible; price bot)';
+// A normal browser identity: some bank sites drop requests from unknown clients.
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 const GRAMS_PER_OZ = 31.1034768;
 
 // Where each price comes from. The app shows these links so every number can be checked by hand.
@@ -23,7 +24,7 @@ const URL = {
 
 // Download a page as text, giving up after 30 seconds.
 async function get(url) {
-  const res = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Language': 'en' }, signal: AbortSignal.timeout(30000) });
+  const res = await fetch(url, { headers: { 'User-Agent': UA, 'Accept': 'text/html,application/json;q=0.9,*/*;q=0.8', 'Accept-Language': 'en-MY,en;q=0.9' }, signal: AbortSignal.timeout(60000) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.text();
 }
@@ -43,7 +44,7 @@ const numbers = s => (s.match(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g) || 
 // The text right after a label, to look for that label's prices. Throws if the label is missing.
 function after(text, label, len = 300) {
   const i = text.search(label);
-  if (i < 0) throw new Error(`"${label}" not found on the page`);
+  if (i < 0) { console.log(`  [debug] "${label}" missing. Page text (${text.length} chars) starts: ${text.slice(0, 400)}`); throw new Error(`"${label}" not found on the page`); }
   return text.slice(i, i + len);
 }
 
