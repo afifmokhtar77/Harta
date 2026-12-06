@@ -51,7 +51,7 @@ const group = it => it.type === 'fund' ? 'funds' : it.type === 'stock' ? 'stocks
 function priceOf(it) {
   const pl = plat(it);
   if (pl.mode === 'balance') return { v: it.balance, lbl: 'the balance you typed from ' + pl.name, src: 'you', t: new Date((it.balDate || ymd(NOW)) + 'T09:00'), manual: 1 };
-  if (it.override) return { v: it.override.v, lbl: 'your own price', src: 'you', t: new Date(it.override.t), ov: 1 };
+  if (it.override) return { v: it.override.v, lbl: 'today’s price you typed', src: 'you', t: new Date(it.override.t), ov: 1 };
   const live = pl.key === 'coin' ? P[it.coin] : pl.key ? P[pl.key] : null;
   if (live) return live;
   if (pl.key) return { v: 0, lbl: 'a price that has not loaded yet', src: '', t: NOW, ov: 1 };
@@ -123,7 +123,7 @@ function render() {
   // The ledger rows: amount with purity badge, note, what was paid and when, value and gain.
   $('list').innerHTML = vis.length ? vis.map(i => {
     const t = title(i), v = value(i), g = i.paid ? (v - i.paid) / i.paid * 100 : 0, p = priceOf(i), c = g >= 0 ? 'up' : 'dn';
-    const tags = (p.ov ? ' <span class="tag">Your price</span>' : '');
+    const tags = (p.ov ? ' <span class="tag">Typed price</span>' : '');
     return `<button class="item" data-id="${i.id}"><span class="it-mid"><span class="it-name"><b>${esc(t.head)}</b><span class="hm">${esc(t.badge)}</span>${tags}</span><span class="it-sub">${esc(t.sub)}</span><span class="it-sub num money">Paid RM ${rm(i.paid)}${qty(i) ? ` at RM ${rm(ppuOf(i))}/${esc(unitOf(i) === 'gram' ? 'g' : unitOf(i))}` : ''}, ${esc(fd(i.date))}</span></span><span class="it-val num"><span class="money ${c}">${rm(v)}</span><br><span class="gain ${c} money">${gainTxt(v - i.paid, g)}</span></span></button>`;
   }).join('') : `<div class="empty"><p>${tab === 'all' ? 'Your diary is empty. Add a holding, or import a backup from the Backup tab.' : 'No ' + esc(tab) + ' in your diary yet.'}</p><button class="btn btn-primary btn-auto" id="emptyAdd">Add ${esc(tab === 'all' ? 'a holding' : tab === 'funds' ? 'a fund' : tab)}</button></div>`;
   const ea = $('emptyAdd'); if (ea) ea.onclick = openAdd;
@@ -244,17 +244,19 @@ function fields(type, pid, i) {
   // Everything else takes price per unit and fee; the total fills itself in (or type the total and the price fills in).
   const per = pl.mode === 'weight' ? 'gram' : pl.mode === 'coins' ? 'coin' : 'unit';
   const ppuNow = i.paid != null && !bal ? ppuOf(i) : '';
-  const cost = bal ? '' : `<div class="two"><div><label for="f_ppu">Price per ${per} (RM)</label><input id="f_ppu" inputmode="decimal" value="${esc(ppuNow ? +ppuNow.toFixed(4) : '')}"></div><div><label for="f_fee">Fee (RM)</label><input id="f_fee" inputmode="decimal" placeholder="0" value="${esc(i.fee || '')}"></div></div>`;
+  const cost = bal ? '' : `<div class="two"><div><label for="f_ppu">Buying price (RM/${per})</label><input id="f_ppu" inputmode="decimal" value="${esc(ppuNow ? +ppuNow.toFixed(4) : '')}"></div><div><label for="f_fee">Fee (RM)</label><input id="f_fee" inputmode="decimal" placeholder="0" value="${esc(i.fee || '')}"></div></div>`;
   const paid = cost + `<div class="two"><div><label for="f_paid">${bal ? 'Total put in (RM)' : 'Total paid (RM)'}</label><input id="f_paid" inputmode="decimal" value="${esc(i.paid ?? '')}"></div><div><label for="f_date">${bal ? 'First deposit' : 'Date bought'}</label><input id="f_date" type="date" value="${esc(i.date ?? today)}"></div></div>`;
   const note = `<label for="f_note">Note</label><input id="f_note" value="${esc(i.note ?? '')}" placeholder="${esc(type === 'gold' ? 'PG bar, GAP, dinar' : pl.name)}">`;
-  const own = u => `<label for="f_own">Your price (RM per ${u})</label><input id="f_own" inputmode="decimal" value="${esc(i.override?.v ?? '')}">`;
+  const own = u => `<label for="f_own">Today’s price (RM/${u})</label><input id="f_own" inputmode="decimal" value="${esc(i.override?.v ?? '')}"><p class="hint">What one ${u} is worth now. Update it when the price changes.</p>`;
   const auto = pl.key && pl.key !== 'coin' ? P[pl.key] : null;
-  let body, hint;
+  let body, hint, tail = '';
   if (pl.mode === 'weight') {
-    body = `<div class="two"><div><label for="f_g">Grams</label><input id="f_g" inputmode="decimal" value="${esc(i.grams ?? '')}"></div><div><label for="f_pur">Purity</label><select id="f_pur">${['999', '916', '925', '835', '750'].map(p => `<option${(i.purity || '999') === p ? ' selected' : ''}>${p}</option>`).join('')}</select></div></div>${auto ? '' : own('gram')}`;
+    body = `<div class="two"><div><label for="f_g">Grams</label><input id="f_g" inputmode="decimal" value="${esc(i.grams ?? '')}"></div><div><label for="f_pur">Purity</label><select id="f_pur">${['999', '916', '925', '835', '750'].map(p => `<option${(i.purity || '999') === p ? ' selected' : ''}>${p}</option>`).join('')}</select></div></div>`;
+    tail = auto ? '' : own('gram');
     hint = auto ? `Priced automatically at ${auto.lbl}, RM ${rm(auto.v)} per gram.` : 'No automatic price for this platform yet, so you type it.';
   } else if (pl.mode === 'coins') {
-    body = `<div class="two"><div><label for="f_coin">Coin</label><select id="f_coin">${Object.entries(COINS).map(([p, c]) => `<option value="${p}"${i.coin === p ? ' selected' : ''}>${c}</option>`).join('')}</select></div><div><label for="f_amt">Amount</label><input id="f_amt" inputmode="decimal" value="${esc(i.amount ?? '')}"></div></div>${pl.key ? '' : own('coin')}`;
+    body = `<div class="two"><div><label for="f_coin">Coin</label><select id="f_coin">${Object.entries(COINS).map(([p, c]) => `<option value="${p}"${i.coin === p ? ' selected' : ''}>${c}</option>`).join('')}</select></div><div><label for="f_amt">Amount</label><input id="f_amt" inputmode="decimal" value="${esc(i.amount ?? '')}"></div></div>`;
+    tail = pl.key ? '' : own('coin');
     hint = pl.key ? 'Priced automatically at Luno’s bid, what you would get if you sold now.' : 'No automatic price for this platform yet, so you type it.';
   } else if (pl.mode === 'units') {
     body = `<label for="f_u">Units, as shown in the ${esc(pl.name)} app</label><input id="f_u" inputmode="decimal" value="${esc(i.units ?? '')}">`;
@@ -263,7 +265,7 @@ function fields(type, pid, i) {
     body = `<div class="two"><div><label for="f_bal">Balance now (RM)</label><input id="f_bal" inputmode="decimal" value="${esc(i.balance ?? '')}"></div><div><label for="f_bd">Balance as of</label><input id="f_bd" type="date" value="${esc(i.balDate ?? today)}"></div></div>`;
     hint = `${esc(pl.name)} has no automatic price, so you type the balance from its app.`;
   }
-  return body + paid + note + `<p class="hint">${hint}</p>`;
+  return body + paid + tail + note + `<p class="hint">${hint}</p>`;
 }
 const typeOfTab = { gold: 'gold', silver: 'silver', crypto: 'crypto', funds: 'fund', cash: 'cash', stocks: 'stock' };
 function openAdd() { const t = typeOfTab[tab] || 'gold'; addSheet(t, PLAT[t][0][0]); }
@@ -286,7 +288,7 @@ function addSheet(type, pid, edit) {
     else if (pl.mode === 'coins') Object.assign(o, { coin: s('f_coin'), amount: n('f_amt') });
     else if (pl.mode === 'units') o.units = n('f_u');
     else Object.assign(o, { balance: n('f_bal'), balDate: s('f_bd') });
-    if ($('f_own')) { const x = n('f_own'); if (!(x > 0)) { toast('Enter your price above zero'); return; } o.override = { v: x, t: NOW.toISOString() }; }
+    if ($('f_own')) { const x = n('f_own'); if (!(x > 0)) { toast('Enter today’s price above zero'); return; } o.override = { v: x, t: NOW.toISOString() }; }
     Object.assign(o, { paid: n('f_paid') || 0, date: s('f_date'), note: s('f_note') });
     delete o.ppu; delete o.fee;
     if ($('f_ppu')) { o.fee = n('f_fee') || 0; const x = n('f_ppu'); if (x > 0) o.ppu = x; }
@@ -320,14 +322,14 @@ function itemSheet(i) {
   const unit = pl.mode === 'weight' ? 'per gram' : pl.mode === 'coins' ? 'per coin' : 'per unit';
   open(`<h2 id="sheetTitle">${esc(t.n)}</h2>
     <div class="calc num"><p>${how}</p><p>Price: ${esc(p.lbl)}, checked ${esc(ft(p.t))}.</p><p>${pl.mode === 'balance' ? `You put in RM ${rm(i.paid)}` : `You paid ${+qty(i).toFixed(4)} × RM ${rm(ppuOf(i))}${i.fee ? ` + RM ${rm(i.fee)} fee` : ''} = <b>RM ${rm(i.paid)}</b>`} on ${esc(fd(i.date))}.</p></div>
-    ${canOv ? `<label for="ov">Your own price (RM ${unit})</label><input id="ov" inputmode="decimal" placeholder="Empty uses ${esc(base.lbl)}" value="${i.override ? esc(i.override.v) : ''}"><p class="hint">For a piece a dealer quotes differently, like a price you saw in its app.</p><button class="btn btn-primary" id="ovSave">Save price</button>` : ''}
+    ${canOv ? `<label for="ov">Today’s price (RM ${unit})</label><input id="ov" inputmode="decimal" placeholder="Empty uses ${esc(base.lbl)}" value="${i.override ? esc(i.override.v) : ''}"><p class="hint">For a piece a dealer quotes differently, like a price you saw in its app.</p><button class="btn btn-primary" id="ovSave">Save price</button>` : ''}
     <button class="btn btn-ghost" id="edit">Edit details</button>
     <button class="btn btn-danger" id="del">Delete</button>`);
   if (canOv) $('ovSave').onclick = () => {
     const raw = $('ov').value.trim(), x = parseFloat(raw.replace(/,/g, ''));
-    if (raw === '' && !pl.key) { toast('This platform needs your price'); return; }
+    if (raw === '' && !pl.key) { toast('This platform needs today’s price'); return; }
     if (raw === '') { delete i.override; toast('Back to the automatic price'); }
-    else if (x > 0) { i.override = { v: x, t: NOW.toISOString() }; toast('Your price saved'); }
+    else if (x > 0) { i.override = { v: x, t: NOW.toISOString() }; toast('Today’s price saved'); }
     else { toast('Enter a price above zero'); return; }
     close(); render();
   };
@@ -341,7 +343,7 @@ function itemSheet(i) {
 // ---------- Backup: export and import as JSON (full copy) or CSV (one row per holding, for Excel / Sheets) ----------
 // CSV columns, in this order. Only the quantity column that fits the platform needs a value:
 // grams (gold, silver), coin + amount (crypto), units (Versa), balance + balance_date (Wahed, cash, stocks, Other).
-const CSV_COLS = ['type', 'platform', 'note', 'grams', 'purity', 'coin', 'amount', 'units', 'balance', 'balance_date', 'price_per_unit', 'fee_rm', 'paid_rm', 'date', 'your_price'];
+const CSV_COLS = ['type', 'platform', 'note', 'grams', 'purity', 'coin', 'amount', 'units', 'balance', 'balance_date', 'buying_price', 'fee_rm', 'paid_rm', 'date', 'todays_price'];
 const stamp = () => ymd(NOW);
 // Save a text file to the phone. Inside Claude the page has no direct download rights, so it asks the
 // viewer through the platform's downloads capability; elsewhere (a real PWA) a normal link download works.
@@ -413,17 +415,17 @@ function rowToItem(r, n) {
     it.balance = num('balance', true); if (Number.isNaN(it.balance)) return fail('balance must be a number');
     const bd = isoDate(g('balance_date')); if (bd === null) return fail(`balance_date "${g('balance_date')}" is not a date`); it.balDate = bd || stamp();
   }
-  // Cost: price_per_unit and fee_rm (newer files), or just paid_rm (older files). Either fills in the other.
-  const ppu = num('price_per_unit'), fee = num('fee_rm'), paid = num('paid_rm');
-  if ([ppu, fee, paid].some(Number.isNaN)) return fail('price_per_unit, fee_rm and paid_rm must be numbers or empty');
+  // Cost: buying_price (older files: price_per_unit) and fee_rm, or just paid_rm (oldest files). Either fills in the other.
+  const ppu = num(r.buying_price != null ? 'buying_price' : 'price_per_unit'), fee = num('fee_rm'), paid = num('paid_rm');
+  if ([ppu, fee, paid].some(Number.isNaN)) return fail('buying_price, fee_rm and paid_rm must be numbers or empty');
   if (fee) it.fee = fee;
   if (ppu > 0 && qty(it)) it.ppu = ppu;
   it.paid = paid != null ? paid : ppu > 0 && qty(it) ? +(qty(it) * ppu + (fee || 0)).toFixed(2) : NaN;
-  if (Number.isNaN(it.paid)) return fail('give paid_rm, or price_per_unit and the amount');
+  if (Number.isNaN(it.paid)) return fail('give paid_rm, or buying_price and the amount');
   const d = isoDate(g('date')); if (d === null) return fail(`date "${g('date')}" is not a date. Use 2026-12-06 or 6/12/2026`); it.date = d;
-  const ov = num('your_price'); if (Number.isNaN(ov)) return fail('your_price must be a number or empty');
+  const ov = num(r.todays_price != null ? 'todays_price' : 'your_price'); if (Number.isNaN(ov)) return fail('todays_price must be a number or empty');
   if (ov > 0) it.override = { v: ov, t: NOW.toISOString() };
-  else if (!plat(it).key && mode !== 'balance') return fail(`${plat(it).name} has no automatic price, so your_price is needed`);
+  else if (!plat(it).key && mode !== 'balance') return fail(`${plat(it).name} has no automatic price, so todays_price is needed`);
   return { item: it };
 }
 // File text -> { list, errors }. JSON must be an array of items; CSV must start with the header row.
@@ -439,7 +441,7 @@ function readBackup(name, text) {
   if (!rows.length) return { list: [], errors: ['The file is empty.'] };
   const head = rows[0].map(h => h.trim().toLowerCase());
   const miss = ['type', 'platform'].filter(c => !head.includes(c));
-  if (!head.includes('paid_rm') && !head.includes('price_per_unit')) miss.push('paid_rm or price_per_unit');
+  if (!['paid_rm', 'buying_price', 'price_per_unit'].some(c => head.includes(c))) miss.push('paid_rm or buying_price');
   if (miss.length) return { list: [], errors: ['The first row must be the column names. Missing: ' + miss.join(', ')] };
   const list = [], errors = [];
   rows.slice(1).forEach((r, k) => { const o = rowToItem(Object.fromEntries(head.map((h, c) => [h, r[c]])), k + 2); o.err ? errors.push(o.err) : list.push(o.item); });
@@ -504,7 +506,7 @@ const PLAT_F = [['gold', 'Gold', '999 gold, per gram'], ['silver', 'Silver', 'Si
 const PLAT_NOTE = {
   gold: 'Spread is how much less they pay you than they charge: (sell − buy) ÷ sell. Bursa Gold Dinar has no public price page, so BGD is valued at Public Gold’s buyback. World spot is shown only to compare.',
   silver: 'The app values silver at the buy price.',
-  crypto: 'Luno’s public price feed, no login needed. HATA is not supported yet; add HATA coins under Other with your own price.',
+  crypto: 'Luno’s public price feed, no login needed. HATA is not supported yet; add HATA coins under Other and type today’s price.',
   funds: 'Versa shows your units; the app multiplies them by the daily fund price published on FIMM.',
   other: 'These have no public price. Type the balance from the app or statement.'
 };

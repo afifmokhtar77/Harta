@@ -214,7 +214,7 @@ input[type="date"]::-webkit-datetime-edit { padding: 0; }
 select { display: block; min-width: 0; max-width: 100%; height: 48px; }
 input:hover, select:hover { border-color: var(--color-muted); }
 textarea { min-height: 110px; font: var(--text-xs)/1.4 var(--font-code); }
-.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-sm); }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-sm); align-items: end; }
 .hint { font-size: var(--text-sm); color: var(--color-muted); margin-top: var(--space-xs); }
 .sheet .btn-primary { margin-top: var(--space-lg); }
 .btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; border-radius: var(--radius-pill); border: 0; font-weight: 600; font-size: var(--text-md); margin-top: var(--space-md); white-space: nowrap; transition: background-color var(--dur-short) var(--ease-out), opacity var(--dur-short) var(--ease-out); }
