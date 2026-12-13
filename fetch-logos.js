@@ -1,0 +1,66 @@
+// fetch-logos.js
+// Downloads each platform's official logo (the icon its own website publishes) into logos/.
+// Run by hand from the Actions tab ("Fetch logos"); logos rarely change.
+// Order tried: the site's apple-touch-icon / icon links, then /favicon.ico, then Google's copy of the site icon
+// (used for sites that block GitHub's servers, like Maybank).
+
+const fs = require('fs');
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+
+// Platform id in the app -> its official website.
+const SITES = {
+  pg: 'https://publicgold.com.my/',
+  bgd: 'https://www.bursamalaysia.com/',
+  maybank: 'https://www.maybank2u.com.my/',
+  luno: 'https://www.luno.com/',
+  hata: 'https://www.hata.io/',
+  versa: 'https://www.versa.com.my/',
+  wahed: 'https://www.wahed.com/my'
+};
+
+const get = (url, ms = 20000) => fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(ms), redirect: 'follow' });
+
+// Icon links on a page, biggest first (apple-touch-icon is usually 180px, the best for a list).
+function iconLinks(html, base) {
+  const out = [];
+  for (const tag of html.match(/<link[^>]+>/gi) || []) {
+    const rel = (tag.match(/rel=["']([^"']+)/i) || [])[1] || '';
+    const href = (tag.match(/href=["']([^"']+)/i) || [])[1];
+    if (!href || !/icon/i.test(rel)) continue;
+    const size = +((tag.match(/sizes=["'](\d+)/i) || [])[1] || (/apple/i.test(rel) ? 180 : 32));
+    out.push({ url: new URL(href, base).href, size });
+  }
+  return out.sort((a, b) => b.size - a.size);
+}
+
+// Download one image; returns { buf, ext } or null if it is not a usable image.
+async function image(url) {
+  try {
+    const r = await get(url);
+    const type = r.headers.get('content-type') || '';
+    if (!r.ok || !/image|octet-stream/.test(type)) return null;
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (buf.length < 100) return null;
+    const ext = /svg/.test(type) || url.endsWith('.svg') ? 'svg' : /png/.test(type) || url.endsWith('.png') ? 'png' : /jpe?g/.test(type) ? 'jpg' : /webp/.test(type) ? 'webp' : 'ico';
+    return { buf, ext };
+  } catch { return null; }
+}
+
+(async () => {
+  fs.mkdirSync('logos', { recursive: true });
+  const index = {};
+  for (const [id, site] of Object.entries(SITES)) {
+    let tries = [];
+    try { const r = await get(site); if (r.ok) tries = iconLinks(await r.text(), r.url).map(x => x.url); } catch (e) { console.log(id, 'page:', e.message); }
+    tries.push(new URL('/favicon.ico', site).href);
+    tries.push(`https://www.google.com/s2/favicons?domain=${new URL(site).hostname}&sz=128`);
+    let got = null, from = '';
+    for (const u of tries) { got = await image(u); if (got) { from = u; break; } }
+    if (!got) { console.log('FAIL', id); continue; }
+    const file = `logos/${id}.${got.ext}`;
+    fs.writeFileSync(file, got.buf);
+    index[id] = { file, from };
+    console.log('OK  ', id, file, got.buf.length + 'b', 'from', from);
+  }
+  fs.writeFileSync('logos/index.json', JSON.stringify(index, null, 2) + '\n');
+})();
