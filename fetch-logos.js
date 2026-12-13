@@ -48,6 +48,8 @@ async function image(url) {
     if (!r.ok || !/image|octet-stream/.test(type)) return null;
     const buf = Buffer.from(await r.arrayBuffer());
     if (buf.length < 100) return null;
+    // Trust the file's own bytes over its name: some sites serve a PNG as favicon.ico.
+    if (buf.slice(1, 4).toString() === 'PNG') return { buf, ext: 'png' };
     const ext = /svg/.test(type) || url.endsWith('.svg') ? 'svg' : /png/.test(type) || url.endsWith('.png') ? 'png' : /jpe?g/.test(type) ? 'jpg' : /webp/.test(type) ? 'webp' : 'ico';
     return { buf, ext };
   } catch { return null; }
