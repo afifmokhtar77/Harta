@@ -33,6 +33,13 @@ function iconLinks(html, base) {
   return out.sort((a, b) => b.size - a.size);
 }
 
+// Pixel width of a PNG or ICO (largest icon inside), so the sharpest candidate wins. SVG counts as large.
+function width(buf, ext) {
+  if (ext === 'svg') return 1024;
+  if (ext === 'png' && buf.length > 24) return buf.readUInt32BE(16);
+  if (ext === 'ico' && buf.length > 6) { let w = 0; for (let k = 0; k < buf.readUInt16LE(4); k++) w = Math.max(w, buf[6 + 16 * k] || 256); return w; }
+  return 64;
+}
 // Download one image; returns { buf, ext } or null if it is not a usable image.
 async function image(url) {
   try {
@@ -50,17 +57,19 @@ async function image(url) {
   fs.mkdirSync('logos', { recursive: true });
   const index = {};
   for (const [id, site] of Object.entries(SITES)) {
+    for (const old of fs.readdirSync('logos').filter(f => f.startsWith(id + '.'))) fs.unlinkSync('logos/' + old);
     let tries = [];
     try { const r = await get(site); if (r.ok) tries = iconLinks(await r.text(), r.url).map(x => x.url); } catch (e) { console.log(id, 'page:', e.message); }
     tries.push(new URL('/favicon.ico', site).href);
     tries.push(`https://www.google.com/s2/favicons?domain=${new URL(site).hostname}&sz=128`);
     let got = null, from = '';
-    for (const u of tries) { got = await image(u); if (got) { from = u; break; } }
+    // Try every candidate and keep the sharpest (a tiny 16px favicon looks blurry in the list).
+    for (const u of tries) { const g = await image(u); if (g && (!got || width(g.buf, g.ext) > width(got.buf, got.ext))) { got = g; from = u; } }
     if (!got) { console.log('FAIL', id); continue; }
     const file = `logos/${id}.${got.ext}`;
     fs.writeFileSync(file, got.buf);
     index[id] = { file, from };
-    console.log('OK  ', id, file, got.buf.length + 'b', 'from', from);
+    console.log('OK  ', id, file, width(got.buf, got.ext) + 'px', 'from', from);
   }
   fs.writeFileSync('logos/index.json', JSON.stringify(index, null, 2) + '\n');
 })();
