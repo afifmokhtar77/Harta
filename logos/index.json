@@ -1,0 +1,30 @@
+{
+  "pg": {
+    "file": "logos/pg.ico",
+    "from": "https://publicgold.com.my/favicon.ico"
+  },
+  "bgd": {
+    "file": "logos/bgd.png",
+    "from": "https://www.google.com/s2/favicons?domain=www.bursamalaysia.com&sz=128"
+  },
+  "maybank": {
+    "file": "logos/maybank.ico",
+    "from": "https://www.maybank2u.com.my/favicon.ico"
+  },
+  "luno": {
+    "file": "logos/luno.png",
+    "from": "https://framerusercontent.com/images/V3ch9EE5AOAea8iGKidfFECyrI.png"
+  },
+  "hata": {
+    "file": "logos/hata.png",
+    "from": "https://hata.io/hata_icon.png"
+  },
+  "versa": {
+    "file": "logos/versa.png",
+    "from": "https://www.google.com/s2/favicons?domain=www.versa.com.my&sz=128"
+  },
+  "wahed": {
+    "file": "logos/wahed.png",
+    "from": "https://cdn.prod.website-files.com/692951a60766e54470be6c6e/692951a70766e54470be71e9_Group%201700.png"
+  }
+}
