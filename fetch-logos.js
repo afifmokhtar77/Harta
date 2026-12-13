@@ -60,21 +60,23 @@ async function image(url) {
   const index = {};
   for (const [id, site] of Object.entries(SITES)) {
     for (const old of fs.readdirSync('logos').filter(f => f.startsWith(id + '.'))) fs.unlinkSync('logos/' + old);
-    let tries = [];
+    let tries = [], logoImgs = [];
     try {
       const r = await get(site);
       if (r.ok) {
         const html = await r.text();
         tries = iconLinks(html, r.url).map(x => x.url);
-        // Also the site's own logo image(s), for sites whose icon is tiny.
-        for (const m of (html.match(/<img[^>]+src=["'][^"']*logo[^"']*["']/gi) || []).slice(0, 3)) tries.push(new URL(m.match(/src=["']([^"']+)/i)[1], r.url).href);
+        // The site's own logo image(s): often a wide wordmark, so only used when the icon is tiny.
+        for (const m of (html.match(/<img[^>]+src=["'][^"']*logo[^"']*["']/gi) || []).slice(0, 3)) logoImgs.push(new URL(m.match(/src=["']([^"']+)/i)[1], r.url).href);
       }
     } catch (e) { console.log(id, 'page:', e.message); }
     tries.push(new URL('/favicon.ico', site).href);
     tries.push(`https://www.google.com/s2/favicons?domain=${new URL(site).hostname}&sz=128`);
     let got = null, from = '';
     // Try every candidate and keep the sharpest (a tiny 16px favicon looks blurry in the list).
-    for (const u of tries) { const g = await image(u); if (g && (!got || width(g.buf, g.ext) > width(got.buf, got.ext))) { got = g; from = u; } }
+    const pick = async list => { for (const u of list) { const g = await image(u); if (g && (!got || width(g.buf, g.ext) > width(got.buf, got.ext))) { got = g; from = u; } } };
+    await pick(tries);
+    if (!got || width(got.buf, got.ext) < 48) await pick(logoImgs);
     if (!got) { console.log('FAIL', id); continue; }
     const file = `logos/${id}.${got.ext}`;
     fs.writeFileSync(file, got.buf);
