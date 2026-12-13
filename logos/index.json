@@ -16,15 +16,15 @@
     "from": "https://framerusercontent.com/images/V3ch9EE5AOAea8iGKidfFECyrI.png"
   },
   "hata": {
-    "file": "logos/hata.png",
-    "from": "https://hata.io/hata_icon.png"
+    "file": "logos/hata.svg",
+    "from": "https://hata.io/_astro/hata_logo.DOoHPzxw_Z17aO0q.svg"
   },
   "versa": {
     "file": "logos/versa.png",
     "from": "https://www.google.com/s2/favicons?domain=www.versa.com.my&sz=128"
   },
   "wahed": {
-    "file": "logos/wahed.png",
-    "from": "https://cdn.prod.website-files.com/692951a60766e54470be6c6e/692951a70766e54470be71e9_Group%201700.png"
+    "file": "logos/wahed.svg",
+    "from": "https://cdn.prod.website-files.com/692951a60766e54470be6c6e/692951a70766e54470be6e0d_wahed-color-logo.svg"
   }
 }
