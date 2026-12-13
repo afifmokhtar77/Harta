@@ -61,7 +61,15 @@ async function image(url) {
   for (const [id, site] of Object.entries(SITES)) {
     for (const old of fs.readdirSync('logos').filter(f => f.startsWith(id + '.'))) fs.unlinkSync('logos/' + old);
     let tries = [];
-    try { const r = await get(site); if (r.ok) tries = iconLinks(await r.text(), r.url).map(x => x.url); } catch (e) { console.log(id, 'page:', e.message); }
+    try {
+      const r = await get(site);
+      if (r.ok) {
+        const html = await r.text();
+        tries = iconLinks(html, r.url).map(x => x.url);
+        // Also the site's own logo image(s), for sites whose icon is tiny.
+        for (const m of (html.match(/<img[^>]+src=["'][^"']*logo[^"']*["']/gi) || []).slice(0, 3)) tries.push(new URL(m.match(/src=["']([^"']+)/i)[1], r.url).href);
+      }
+    } catch (e) { console.log(id, 'page:', e.message); }
     tries.push(new URL('/favicon.ico', site).href);
     tries.push(`https://www.google.com/s2/favicons?domain=${new URL(site).hostname}&sz=128`);
     let got = null, from = '';
