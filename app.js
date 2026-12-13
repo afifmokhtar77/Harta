@@ -550,6 +550,15 @@ function whenTxt(t) {
 }
 // Today's prices you set, for each platform (and coin) you hold that has no automatic price.
 const filterOf = it => it.type === 'fund' ? 'funds' : it.type === 'stock' || it.type === 'cash' ? 'other' : it.type;
+// Official logos, downloaded from each platform's own website into logos/ by the "Fetch logos" workflow.
+// A platform without one (world spot, a bank or broker you named) gets its first letter in a small tile.
+let LOGOS = {};
+fetch('logos/index.json', { cache: 'no-cache' }).then(r => r.json()).then(d => { LOGOS = d; if (view === 'plat') renderPlat(); }).catch(() => {});
+const LOGO_OF = { pg: 'pg', pgx: 'pg', pgs: 'pg', bgd: 'bgd', miga: 'maybank', msia: 'maybank', maybank: 'maybank', hata: 'hata', luno: 'luno', versa: 'versa', wahed: 'wahed' };
+function logo(id, name) {
+  const f = LOGOS[LOGO_OF[id] || LOGO_OF[String(id).split('-')[0]]];
+  return f ? `<img class="logo" src="${esc(f.file)}" alt="" width="24" height="24">` : `<span class="logo logo-mono" aria-hidden="true">${esc((name || '?').trim().charAt(0).toUpperCase())}</span>`;
+}
 function renderTyped() {
   const seen = new Map();
   items.filter(i => needsTyped(i) && filterOf(i) === platF).forEach(i => { if (!seen.has(mpKey(i))) seen.set(mpKey(i), i); });
@@ -557,7 +566,7 @@ function renderTyped() {
   $('myPrices').innerHTML = `<h3 class="mp-h">Prices you set</h3>` + [...seen.entries()].map(([k, i]) => {
     const m = MP[k], pl = plat(i), what = pl.mode === 'coins' ? COINS[i.coin] + ' on ' + pl.name : pl.name + ' ' + (i.type === 'silver' ? 'silver' : 'gold');
     const n = items.filter(x => mpKey(x) === k).length;
-    return `<div class="mp-row"><label for="mp_${esc(k)}"><b>${esc(what)}</b><small>${n} ${n === 1 ? 'piece' : 'pieces'}${m ? ', set ' + esc(whenTxt(new Date(m.t))) : ', not set yet'}</small></label>
+    return `<div class="mp-row"><label for="mp_${esc(k)}"><b class="m-title">${logo(i.platform === 'other' ? 'x' : i.platform, pl.name)}${esc(what)}</b><small>${n} ${n === 1 ? 'piece' : 'pieces'}${m ? ', set ' + esc(whenTxt(new Date(m.t))) : ', not set yet'}</small></label>
       <input id="mp_${esc(k)}" data-mp="${esc(k)}" inputmode="decimal" placeholder="RM/${pl.mode === 'coins' ? 'coin' : 'gram'}" value="${m ? esc(m.v) : ''}"></div>`;
   }).join('') + `<button class="btn btn-primary" id="mpSave">Save prices</button>`;
   $('mpSave').onclick = () => {
@@ -586,7 +595,7 @@ function renderPlat() {
     const when = m.t ? `<span class="m-when${old ? ' old' : ''}">${today ? ICON_OK : ICON_OLD}${esc(whenTxt(m.t))}</span>` : '';
     const badge = `<span class="m-badge${m.auto ? ' auto' : ''}">${esc(m.badge || (m.auto ? 'Automatic' : 'You type it'))}</span>`;
     const name = m.url ? `<a href="${esc(m.url)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${esc(m.name)}</a>` : esc(m.name);
-    return `<div class="mrow" role="listitem"><div class="m-name"><b>${name}</b><small>${esc(m.sub)}</small><span class="m-meta">${when}${badge}</span>${m.uses ? `<small>${esc(m.uses)}</small>` : ''}</div>
+    return `<div class="mrow" role="listitem"><div class="m-name"><b class="m-title">${logo(m.id, m.name)}<span>${name}</span></b><small>${esc(m.sub)}</small><span class="m-meta">${when}${badge}</span>${m.uses ? `<small>${esc(m.uses)}</small>` : ''}</div>
       <div class="m-num num">${mnum(m.sell, m.dp)}</div>
       <div class="m-num num">${mnum(m.buy, m.dp)}${sp != null ? `<small>${sp.toFixed(1)}%</small>` : ''}</div>
       <button class="star" data-fav="${m.id}" aria-pressed="${favs.has(m.id)}" aria-label="Star ${esc(m.name + ' ' + m.sub)}">${ICON_STAR.replace('<svg', `<svg fill="${favs.has(m.id) ? 'currentColor' : 'none'}"`)}</button></div>`;
