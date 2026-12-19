@@ -1,89 +1,89 @@
 {
-  "updated": "2026-12-18T03:39:43.421Z",
+  "updated": "2026-12-19T03:34:36.521Z",
   "prices": {
     "gold": {
-      "v": 486,
-      "sell": 535,
+      "v": 485,
+      "sell": 534,
       "u": "gram",
       "lbl": "Public Gold 999 buyback",
       "src": "publicgold.com.my",
       "url": "https://publicgold.com.my/",
-      "t": "2026-12-18T03:39:41.150Z",
+      "t": "2026-12-19T03:34:34.136Z",
       "stale": false
     },
     "goldNonPg": {
-      "v": 476,
+      "v": 475,
       "u": "gram",
       "lbl": "Public Gold buyback for 999 from other dealers",
       "src": "publicgold.com.my",
       "url": "https://publicgold.com.my/",
-      "t": "2026-12-18T03:39:41.150Z",
+      "t": "2026-12-19T03:34:34.136Z",
       "stale": false
     },
     "silver": {
-      "v": 6.81,
-      "sell": 7.74,
+      "v": 6.84,
+      "sell": 7.78,
       "u": "gram",
       "lbl": "Public Gold silver buyback (100g bar)",
       "src": "publicgold.com.my",
       "url": "https://publicgold.com.my/",
-      "t": "2026-12-18T03:39:41.150Z",
+      "t": "2026-12-19T03:34:34.136Z",
       "stale": false
     },
     "XBT": {
-      "v": 186000,
-      "sell": 186001,
+      "v": 196002,
+      "sell": 196003,
       "lbl": "Luno BTC bid",
       "src": "Luno",
       "url": "https://www.luno.com/en/price/BTC",
-      "t": "2026-12-18T03:39:40.651Z",
+      "t": "2026-12-19T03:34:33.266Z",
       "stale": false
     },
     "ETH": {
-      "v": 5941.02,
-      "sell": 5941.03,
+      "v": 6504.67,
+      "sell": 6504.68,
       "lbl": "Luno ETH bid",
       "src": "Luno",
       "url": "https://www.luno.com/en/price/ETH",
-      "t": "2026-12-18T03:39:39.671Z",
+      "t": "2026-12-19T03:34:31.599Z",
       "stale": false
     },
     "SOL": {
-      "v": 231.38,
-      "sell": 231.39,
+      "v": 248.6,
+      "sell": 248.61,
       "lbl": "Luno SOL bid",
       "src": "Luno",
       "url": "https://www.luno.com/en/price/SOL",
-      "t": "2026-12-18T03:39:40.075Z",
+      "t": "2026-12-19T03:34:32.222Z",
       "stale": false
     },
     "XRP": {
-      "v": 3.1898,
-      "sell": 3.1899,
+      "v": 3.2969,
+      "sell": 3.297,
       "lbl": "Luno XRP bid",
       "src": "Luno",
       "url": "https://www.luno.com/en/price/XRP",
-      "t": "2026-12-18T03:39:39.604Z",
+      "t": "2026-12-19T03:34:31.930Z",
       "stale": false
     },
     "spotGold": {
-      "v": 494.53,
+      "v": 492.25,
       "u": "gram",
       "lbl": "World spot gold (USD price × USD/MYR)",
       "src": "gold-api.com + open.er-api.com",
       "url": "https://api.gold-api.com/price/XAU",
-      "t": "2026-12-18T03:39:43.421Z",
-      "usdmyr": 4.182155,
+      "t": "2026-12-19T03:34:36.520Z",
+      "usdmyr": 4.185804,
       "stale": false
     },
     "versa": {
-      "v": 1.2491,
+      "v": 1.2492,
       "dp": 4,
       "u": "unit",
       "lbl": "AHAM Enhanced Deposit Fund price (Versa Cash)",
       "src": "FIMM daily prices",
       "url": "https://www.fimm.com.my/report/dailyprice.php",
-      "t": "2026-12-18T03:39:42.768Z",
+      "t": "2026-12-19T03:34:35.816Z",
       "stale": false
     }
   },
@@ -99,6 +99,7 @@
     "2026-12-14": 487,
     "2026-12-16": 485,
     "2026-12-17": 485,
-    "2026-12-18": 486
+    "2026-12-18": 486,
+    "2026-12-19": 485
   }
 }
