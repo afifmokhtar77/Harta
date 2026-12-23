@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T05:12:19.602Z",
+  "updated": "2026-12-23T04:28:51.490Z",
   "prices": {
     "gold": {
       "v": 484,
@@ -34,59 +34,59 @@
       "err": "HTTP 403"
     },
     "XBT": {
-      "v": 191297,
-      "sell": 191298,
+      "v": 195946,
+      "sell": 195947,
       "lbl": "Luno BTC bid",
       "src": "Luno",
       "url": "https://www.luno.com/en/price/BTC",
-      "t": "2026-12-22T05:12:14.789Z",
+      "t": "2026-12-23T04:28:47.758Z",
       "stale": false
     },
     "ETH": {
-      "v": 6257.22,
-      "sell": 6257.23,
+      "v": 6338.65,
+      "sell": 6338.66,
       "lbl": "Luno ETH bid",
       "src": "Luno",
       "url": "https://www.luno.com/en/price/ETH",
-      "t": "2026-12-22T05:12:11.315Z",
+      "t": "2026-12-23T04:28:49.305Z",
       "stale": false
     },
     "SOL": {
-      "v": 242.45,
-      "sell": 242.46,
+      "v": 243.89,
+      "sell": 243.9,
       "lbl": "Luno SOL bid",
       "src": "Luno",
       "url": "https://www.luno.com/en/price/SOL",
-      "t": "2026-12-22T05:12:13.009Z",
+      "t": "2026-12-23T04:28:49.008Z",
       "stale": false
     },
     "XRP": {
-      "v": 3.1624,
-      "sell": 3.1625,
+      "v": 3.1831,
+      "sell": 3.1832,
       "lbl": "Luno XRP bid",
       "src": "Luno",
       "url": "https://www.luno.com/en/price/XRP",
-      "t": "2026-12-22T05:12:17.560Z",
+      "t": "2026-12-23T04:28:47.359Z",
       "stale": false
     },
     "spotGold": {
-      "v": 484.64,
+      "v": 482.11,
       "u": "gram",
       "lbl": "World spot gold (USD price × USD/MYR)",
       "src": "gold-api.com + open.er-api.com",
       "url": "https://api.gold-api.com/price/XAU",
-      "t": "2026-12-22T05:12:19.602Z",
-      "usdmyr": 4.18706,
+      "t": "2026-12-23T04:28:51.490Z",
+      "usdmyr": 4.17575,
       "stale": false
     },
     "versa": {
-      "v": 1.2495,
+      "v": 1.2497,
       "dp": 4,
       "u": "unit",
       "lbl": "AHAM Enhanced Deposit Fund price (Versa Cash)",
       "src": "FIMM daily prices",
       "url": "https://www.fimm.com.my/report/dailyprice.php",
-      "t": "2026-12-22T05:12:18.957Z",
+      "t": "2026-12-23T04:28:50.801Z",
       "stale": false
     }
   },
