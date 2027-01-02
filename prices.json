@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T04:59:22.683Z",
+  "updated": "2027-01-02T04:32:44.513Z",
   "prices": {
     "gold": {
       "v": 484,
@@ -34,49 +34,49 @@
       "err": "HTTP 403"
     },
     "XBT": {
-      "v": 205456,
-      "sell": 205457,
+      "v": 197765,
+      "sell": 197766,
       "lbl": "Luno BTC bid",
       "src": "Luno",
       "url": "https://www.luno.com/en/price/BTC",
-      "t": "2027-01-01T04:59:18.406Z",
+      "t": "2027-01-02T04:32:40.062Z",
       "stale": false
     },
     "ETH": {
-      "v": 6646.98,
-      "sell": 6646.99,
+      "v": 6451.74,
+      "sell": 6451.75,
       "lbl": "Luno ETH bid",
       "src": "Luno",
       "url": "https://www.luno.com/en/price/ETH",
-      "t": "2027-01-01T04:59:19.307Z",
+      "t": "2027-01-02T04:32:41.304Z",
       "stale": false
     },
     "SOL": {
-      "v": 250.42,
-      "sell": 250.43,
+      "v": 242.5,
+      "sell": 242.51,
       "lbl": "Luno SOL bid",
       "src": "Luno",
       "url": "https://www.luno.com/en/price/SOL",
-      "t": "2027-01-01T04:59:16.922Z",
+      "t": "2027-01-02T04:32:32.921Z",
       "stale": false
     },
     "XRP": {
-      "v": 3.0945,
-      "sell": 3.0946,
+      "v": 3.0315,
+      "sell": 3.0316,
       "lbl": "Luno XRP bid",
       "src": "Luno",
       "url": "https://www.luno.com/en/price/XRP",
-      "t": "2027-01-01T04:59:17.694Z",
+      "t": "2027-01-02T04:32:41.694Z",
       "stale": false
     },
     "spotGold": {
-      "v": 480.76,
+      "v": 480.73,
       "u": "gram",
       "lbl": "World spot gold (USD price × USD/MYR)",
       "src": "gold-api.com + open.er-api.com",
       "url": "https://api.gold-api.com/price/XAU",
-      "t": "2027-01-01T04:59:22.683Z",
-      "usdmyr": 4.179677,
+      "t": "2027-01-02T04:32:44.513Z",
+      "usdmyr": 4.179382,
       "stale": false
     },
     "versa": {
@@ -86,7 +86,7 @@
       "lbl": "AHAM Enhanced Deposit Fund price (Versa Cash)",
       "src": "FIMM daily prices",
       "url": "https://www.fimm.com.my/report/dailyprice.php",
-      "t": "2027-01-01T04:59:22.016Z",
+      "t": "2027-01-02T04:32:43.939Z",
       "stale": false
     }
   },
